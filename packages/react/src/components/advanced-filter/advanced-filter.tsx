@@ -292,6 +292,12 @@ export interface AdvancedFilterLabels {
   completeToApply: string;
   /** Why Apply is unavailable when nothing differs from the applied filter. */
   noChanges: string;
+  addFilter: string;
+  addNestedFilter: string;
+  clearAll: string;
+  /** {field} is replaced with the name of the field whose rule is unfinished. */
+  finishRule: string;
+  finishCondition: string;
 }
 
 const DEFAULT_LABELS: AdvancedFilterLabels = {
@@ -329,6 +335,11 @@ const DEFAULT_LABELS: AdvancedFilterLabels = {
   cancel: "Cancel",
   completeToApply: "Complete the condition to apply.",
   noChanges: "Change a rule to apply.",
+  addFilter: "Add filter",
+  addNestedFilter: "Add nested filter",
+  clearAll: "Clear all",
+  finishRule: "Finish the rule for {field} first.",
+  finishCondition: "Finish the current condition first.",
 };
 const CONTROL =
   "h-9 rounded-[var(--zb-radius-sm)] border border-[color:var(--zb-border)] bg-[var(--zb-bg)] px-2 text-sm text-[color:var(--zb-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--zb-focus-ring)]";
@@ -468,6 +479,8 @@ interface RuleRowProps {
   onOperator: (operator: Operator) => void;
   onValues: (values: string[]) => void;
   onRemove: () => void;
+  /** False for the starter row, which has nothing to remove. */
+  removable?: boolean;
 }
 
 function RuleRow({
@@ -479,6 +492,7 @@ function RuleRow({
   onOperator,
   onValues,
   onRemove,
+  removable = true,
 }: RuleRowProps) {
   const errorId = `${React.useId()}-error`;
   const field = fields.find((f) => f.id === rule.field);
@@ -549,14 +563,18 @@ function RuleRow({
           </p>
         ) : null}
       </div>
-      <button
-        type="button"
-        aria-label={labels.removeCondition}
-        className={cn(CONTROL, "w-9 px-0 text-center")}
-        onClick={onRemove}
-      >
-        <span aria-hidden="true">×</span>
-      </button>
+      {removable ? (
+        <button
+          type="button"
+          aria-label={labels.removeCondition}
+          className={cn(CONTROL, "w-9 px-0 text-center")}
+          onClick={onRemove}
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      ) : (
+        <span aria-hidden="true" className="w-9" />
+      )}
     </div>
   );
 }
@@ -585,6 +603,7 @@ export function AdvancedFilter({
   const labels: AdvancedFilterLabels = { ...DEFAULT_LABELS, ...labelOverrides };
   const [draft, setDraft] = React.useState<FilterTree>(() => applied ?? emptyTree());
   const reasonId = React.useId();
+  const addReasonId = React.useId();
 
   const connectorSelect = (value: Connector, onChange: (next: Connector) => void) => (
     <select
@@ -606,7 +625,16 @@ export function AdvancedFilter({
         ? connectorSelect(connector, onChange)
         : connectorWord(connector);
 
-  const blocked = firstBlockingRule(draft, fields) !== null;
+  const blocking = firstBlockingRule(draft, fields);
+  const blocked = blocking !== null;
+  const blockedReason = blocking
+    ? blocking.field
+      ? labels.finishRule.replace(
+          "{field}",
+          fields.find((f) => f.id === blocking.field)?.label ?? "",
+        )
+      : labels.finishCondition
+    : null;
   const canSubmit = canApply(draft, applied, fields);
 
   return (
@@ -646,11 +674,56 @@ export function AdvancedFilter({
                   onOperator={(o) => setDraft((t) => changeOperator(t, rule.id, o))}
                   onValues={(v) => setDraft((t) => setValues(t, rule.id, v))}
                   onRemove={() => setDraft((t) => removeRule(t, rule.id))}
+                  removable={!(countRules(draft) === 1 && rule.field === null)}
                 />
               );
             })}
+            {isRuleComplete(group.rules[0]) ? (
+              <button
+                type="button"
+                aria-disabled={blocked}
+                aria-describedby={blocked ? addReasonId : undefined}
+                className={cn(
+                  CONTROL,
+                  "self-start px-3",
+                  blocked && "cursor-not-allowed opacity-60",
+                )}
+                onClick={() => {
+                  if (!blocked) setDraft((t) => addRule(t, group.id));
+                }}
+              >
+                {labels.addNestedFilter}
+              </button>
+            ) : null}
           </div>
         ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-disabled={blocked}
+          aria-describedby={blocked ? addReasonId : undefined}
+          className={cn(CONTROL, "px-3", blocked && "cursor-not-allowed opacity-60")}
+          onClick={() => {
+            if (!blocked) setDraft((t) => addGroup(t));
+          }}
+        >
+          {labels.addFilter}
+        </button>
+        {countRules(draft) >= 2 ? (
+          <button
+            type="button"
+            className={cn(CONTROL, "px-3")}
+            onClick={() => setDraft(emptyTree())}
+          >
+            {labels.clearAll}
+          </button>
+        ) : null}
+        {blockedReason ? (
+          <span id={addReasonId} className="text-sm text-[color:var(--zb-text-muted)]">
+            {blockedReason}
+          </span>
+        ) : null}
       </div>
       <div className="flex items-center justify-end gap-2">
         {!canSubmit ? (
