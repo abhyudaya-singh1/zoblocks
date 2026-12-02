@@ -10,7 +10,7 @@ import {
   type FilterTree,
   type Operator,
   type Rule,
-} from "./advanced-filter.model";
+} from "./advanced-filter";
 
 const fields: FilterField[] = [
   { id: "status", label: "Status", kind: "text" },
