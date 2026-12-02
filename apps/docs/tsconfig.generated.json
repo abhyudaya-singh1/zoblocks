@@ -15,6 +15,9 @@
       "@/components/zoblocks/accordion": [
         "../../registry/zoblocks/accordion/accordion.tsx"
       ],
+      "@/components/zoblocks/advanced-filter": [
+        "../../registry/zoblocks/advanced-filter/advanced-filter.tsx"
+      ],
       "@/components/zoblocks/allergy-chip": [
         "../../registry/zoblocks/allergy-chip/allergy-chip.tsx"
       ],

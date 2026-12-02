@@ -66,6 +66,11 @@ Rules that matter when generating code with these components:
 
 ## Clinical
 
+- Advanced Filter: A two-level And/Or rule editor that builds a filter and hands it to the host to apply.
+  install: npx @zoblocks/cli add advanced-filter
+  docs: no page yet — this component installs from the registry today
+  states: Empty starter row, Incomplete rule, Apply unavailable, Valid draft, Apply available, Nested rows inside a group, Invalid value, error stated under the field, Applied filter, editor reopened clean, Cancel with edits, discard guard
+  status: experimental
 - [Allergy Chip](https://zoblocks.design/components/allergy-chip): The chip that refuses to conflate how bad the last reaction was with how bad the next one could be.
   install: npx @zoblocks/cli add allergy-chip
   fhir: AllergyIntolerance

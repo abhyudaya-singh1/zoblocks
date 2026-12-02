@@ -20,6 +20,7 @@ export * from "./lib/recurrence";
 export { cn } from "./lib/utils";
 
 export * from "./components/accordion/accordion";
+export * from "./components/advanced-filter/advanced-filter";
 export * from "./components/allergy-chip/allergy-chip";
 export * from "./components/breath-loader/breath-loader";
 export * from "./components/care-team-presence/care-team-presence";

@@ -512,6 +512,30 @@
       ]
     },
     {
+      "name": "advanced-filter",
+      "type": "zoblocks:component",
+      "title": "Advanced Filter",
+      "description": "Edits a draft filter of rules grouped on two levels, checks each rule, and emits the finished rule tree on Apply. It never runs the filter: the host evaluates it and decides how restricted records are handled.",
+      "categories": [
+        "clinical"
+      ],
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": [
+        "utils",
+        "tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/zoblocks/advanced-filter/advanced-filter.tsx",
+          "type": "zoblocks:component",
+          "target": "components/zoblocks/advanced-filter.tsx"
+        }
+      ]
+    },
+    {
       "name": "allergy-chip",
       "type": "zoblocks:component",
       "title": "Allergy Chip",
