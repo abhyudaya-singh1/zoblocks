@@ -760,9 +760,34 @@ export const CATALOG: ComponentDoc[] = [
     ],
     "props": [
       {
-        "name": "placeholder",
-        "type": "string",
-        "description": "Document every prop here. This is the only place the contract is written; the docs prop table is extracted from it.",
+        "name": "fields",
+        "type": "FilterField[]",
+        "description": "The columns a person can filter on.",
+        "required": true
+      },
+      {
+        "name": "onApply",
+        "type": "(tree: FilterTree) => void",
+        "description": "Called with the finished tree when the person presses Apply. Nothing else changes the grid.",
+        "required": true
+      },
+      {
+        "name": "applied",
+        "type": "FilterTree | null",
+        "description": "The filter currently applied to the grid, or null when there is none.",
+        "required": false,
+        "default": "null"
+      },
+      {
+        "name": "labels",
+        "type": "Partial<AdvancedFilterLabels>",
+        "description": "Words the editor shows. Any key you leave out keeps its English default.",
+        "required": false
+      },
+      {
+        "name": "onCancel",
+        "type": "(() => void)",
+        "description": "Called when the person closes the editor without applying.",
         "required": false
       }
     ],
@@ -772,9 +797,34 @@ export const CATALOG: ComponentDoc[] = [
         "name": "AdvancedFilter",
         "props": [
           {
-            "name": "placeholder",
-            "type": "string",
-            "description": "Document every prop here. This is the only place the contract is written; the docs prop table is extracted from it.",
+            "name": "fields",
+            "type": "FilterField[]",
+            "description": "The columns a person can filter on.",
+            "required": true
+          },
+          {
+            "name": "onApply",
+            "type": "(tree: FilterTree) => void",
+            "description": "Called with the finished tree when the person presses Apply. Nothing else changes the grid.",
+            "required": true
+          },
+          {
+            "name": "applied",
+            "type": "FilterTree | null",
+            "description": "The filter currently applied to the grid, or null when there is none.",
+            "required": false,
+            "default": "null"
+          },
+          {
+            "name": "labels",
+            "type": "Partial<AdvancedFilterLabels>",
+            "description": "Words the editor shows. Any key you leave out keeps its English default.",
+            "required": false
+          },
+          {
+            "name": "onCancel",
+            "type": "(() => void)",
+            "description": "Called when the person closes the editor without applying.",
             "required": false
           }
         ],
@@ -7069,7 +7119,7 @@ export const CATALOG: ComponentDoc[] = [
       },
       {
         "name": "variant",
-        "type": "'picker' | 'field' | 'calendar' | 'range' | 'multiple' | 'date-range' | 'birth-date' | 'time' | 'session' | 'time-range' | 'slots' | 'scheduler' | 'recurrence' | 'series' | 'group' | 'readout'",
+        "type": "'field' | 'picker' | 'calendar' | 'range' | 'multiple' | 'date-range' | 'birth-date' | 'time' | 'session' | 'time-range' | 'slots' | 'scheduler' | 'recurrence' | 'series' | 'group' | 'readout'",
         "description": "Which of the sixteen temporal controls to render. Defaults to the date field. A month grid. `range` is two clicks, `multiple` is a capped set. A span of days: two typeable ends, a two-month panel, named periods. A date of birth, with its own precision and absence handling. A time of day, with optional organisation presets. A start, an end and a derived duration that may cross midnight. A start time, an end time, and a derived length. A grid of bookable times. Provider, date and slot, resolved together. A recurrence rule, expressed in words and emitted as RRULE. A recurring series with its conflicts resolved one occurrence at a time. A recurring group with capacity, facilitators and a room. The read-only record rendering. Not an input.",
         "required": false
       }
@@ -7092,7 +7142,7 @@ export const CATALOG: ComponentDoc[] = [
           },
           {
             "name": "variant",
-            "type": "'picker' | 'field' | 'calendar' | 'range' | 'multiple' | 'date-range' | 'birth-date' | 'time' | 'session' | 'time-range' | 'slots' | 'scheduler' | 'recurrence' | 'series' | 'group' | 'readout'",
+            "type": "'field' | 'picker' | 'calendar' | 'range' | 'multiple' | 'date-range' | 'birth-date' | 'time' | 'session' | 'time-range' | 'slots' | 'scheduler' | 'recurrence' | 'series' | 'group' | 'readout'",
             "description": "Which of the sixteen temporal controls to render. Defaults to the date field. A month grid. `range` is two clicks, `multiple` is a capped set. A span of days: two typeable ends, a two-month panel, named periods. A date of birth, with its own precision and absence handling. A time of day, with optional organisation presets. A start, an end and a derived duration that may cross midnight. A start time, an end time, and a derived length. A grid of bookable times. Provider, date and slot, resolved together. A recurrence rule, expressed in words and emitted as RRULE. A recurring series with its conflicts resolved one occurrence at a time. A recurring group with capacity, facilitators and a room. The read-only record rendering. Not an input.",
             "required": false
           }
