@@ -298,6 +298,9 @@ export interface AdvancedFilterLabels {
   /** {field} is replaced with the name of the field whose rule is unfinished. */
   finishRule: string;
   finishCondition: string;
+  discardTitle: string;
+  keepEditing: string;
+  discard: string;
 }
 
 const DEFAULT_LABELS: AdvancedFilterLabels = {
@@ -340,6 +343,9 @@ const DEFAULT_LABELS: AdvancedFilterLabels = {
   clearAll: "Clear all",
   finishRule: "Finish the rule for {field} first.",
   finishCondition: "Finish the current condition first.",
+  discardTitle: "Discard your filter changes?",
+  keepEditing: "Keep editing",
+  discard: "Discard changes",
 };
 const CONTROL =
   "h-9 rounded-[var(--zb-radius-sm)] border border-[color:var(--zb-border)] bg-[var(--zb-bg)] px-2 text-sm text-[color:var(--zb-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--zb-focus-ring)]";
@@ -604,6 +610,10 @@ export function AdvancedFilter({
   const [draft, setDraft] = React.useState<FilterTree>(() => applied ?? emptyTree());
   const reasonId = React.useId();
   const addReasonId = React.useId();
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const keepRef = React.useRef<HTMLButtonElement>(null);
+  const discardId = React.useId();
+  const [confirming, setConfirming] = React.useState(false);
 
   const connectorSelect = (value: Connector, onChange: (next: Connector) => void) => (
     <select
@@ -636,12 +646,40 @@ export function AdvancedFilter({
       : labels.finishCondition
     : null;
   const canSubmit = canApply(draft, applied, fields);
+  const dirty = signature(draft) !== signature(applied ?? emptyTree());
+
+  const requestCancel = () => {
+    if (dirty) setConfirming(true);
+    else onCancel?.();
+  };
+
+  React.useEffect(() => {
+    rootRef.current?.querySelector<HTMLElement>("select, input, button")?.focus();
+  }, []);
+
+  React.useEffect(() => {
+    if (confirming) keepRef.current?.focus();
+  }, [confirming]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape" && !(e.target instanceof HTMLSelectElement)) {
+      e.preventDefault();
+      if (confirming) setConfirming(false);
+      else requestCancel();
+    }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && canSubmit && !confirming) {
+      e.preventDefault();
+      onApply(draft);
+    }
+  };
 
   return (
     <div
       role="group"
       aria-label={labels.title}
       className={cn("flex flex-col gap-3 text-[color:var(--zb-text)]", className)}
+      ref={rootRef}
+      onKeyDown={handleKeyDown}
       {...props}
     >
       <div>
@@ -725,13 +763,42 @@ export function AdvancedFilter({
           </span>
         ) : null}
       </div>
+      {confirming ? (
+        <div
+          role="alertdialog"
+          aria-labelledby={discardId}
+          className="flex flex-wrap items-center gap-2 rounded-[var(--zb-radius)] border border-[color:var(--zb-border-strong)] bg-[var(--zb-bg-subtle)] p-2"
+        >
+          <p id={discardId} className="me-auto text-sm">
+            {labels.discardTitle}
+          </p>
+          <button
+            ref={keepRef}
+            type="button"
+            className={cn(CONTROL, "px-3")}
+            onClick={() => setConfirming(false)}
+          >
+            {labels.keepEditing}
+          </button>
+          <button
+            type="button"
+            className={cn(CONTROL, "px-3")}
+            onClick={() => {
+              setConfirming(false);
+              onCancel?.();
+            }}
+          >
+            {labels.discard}
+          </button>
+        </div>
+      ) : null}
       <div className="flex items-center justify-end gap-2">
         {!canSubmit ? (
           <span id={reasonId} className="me-auto text-sm text-[color:var(--zb-text-muted)]">
             {blocked ? labels.completeToApply : labels.noChanges}
           </span>
         ) : null}
-        <button type="button" className={cn(CONTROL, "px-3")} onClick={onCancel}>
+        <button type="button" className={cn(CONTROL, "px-3")} onClick={requestCancel}>
           {labels.cancel}
         </button>
         <button
