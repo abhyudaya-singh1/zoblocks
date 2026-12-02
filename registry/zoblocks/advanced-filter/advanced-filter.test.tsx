@@ -1,10 +1,16 @@
-import { describe, expect, it } from "vitest";
 import {
+  addGroup,
+  addRule,
   canApply,
+  changeField,
+  changeOperator,
   countRules,
   emptyTree,
   firstBlockingRule,
   isRuleComplete,
+  removeRule,
+  setConnector,
+  setGroupConnector,
   validateRule,
   type FilterField,
   type FilterTree,
@@ -61,5 +67,55 @@ describe("advanced filter model", () => {
     expect(canApply(t, null, fields)).toBe(true);
     expect(canApply(t, one("status", "is", ["Active"]), fields)).toBe(false);
     expect(canApply(t, one("status", "is", ["Pending"]), fields)).toBe(true);
+  });
+});
+function field(id: string): FilterField {
+  const f = fields.find((x) => x.id === id);
+  if (!f) throw new Error(`no field ${id}`);
+  return f;
+}
+
+const ruleIds = (t: FilterTree) => t.groups.flatMap((g) => g.rules.map((r) => r.id));
+
+describe("advanced filter tree editing", () => {
+  it("picking a field sets its first operator and clears the values", () => {
+    const t = emptyTree();
+    const next = changeField(t, firstRule(t).id, field("phq9"));
+    expect(firstRule(next)).toMatchObject({ field: "phq9", operator: "at-least", values: [] });
+  });
+
+  it("changing the operator clears the values", () => {
+    const t = one("phq9", "at-least", ["12"]);
+    const next = changeOperator(t, firstRule(t).id, "between");
+    expect(firstRule(next)).toMatchObject({ operator: "between", values: [] });
+  });
+
+  it("adds a nested rule to a group and a new group at the top level", () => {
+    let t = emptyTree();
+    t = addRule(t, t.groups[0]?.id ?? "");
+    expect(t.groups[0]?.rules).toHaveLength(2);
+    t = addGroup(t);
+    expect(t.groups).toHaveLength(2);
+    expect(countRules(t)).toBe(3);
+  });
+
+  it("drops an emptied group, and the last rule left becomes the starter row", () => {
+    let t = addGroup(emptyTree());
+    const [first, second] = ruleIds(t);
+    t = removeRule(t, first ?? "");
+    expect(t.groups).toHaveLength(1);
+    expect(ruleIds(t)).toEqual([second]);
+    const cleared = removeRule(t, second ?? "");
+    expect(countRules(cleared)).toBe(1);
+    expect(firstRule(cleared).field).toBeNull();
+  });
+
+  it("sets the outer and the group connector independently", () => {
+    let t = addGroup(emptyTree());
+    t = setGroupConnector(t, t.groups[0]?.id ?? "", "or");
+    t = setConnector(t, "or");
+    expect(t.connector).toBe("or");
+    expect(t.groups[0]?.connector).toBe("or");
+    expect(t.groups[1]?.connector).toBe("and");
   });
 });

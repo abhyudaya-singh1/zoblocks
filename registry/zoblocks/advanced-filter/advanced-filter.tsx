@@ -147,7 +147,64 @@ export function canApply(
   if (firstBlockingRule(draft, fields) !== null) return false;
   return applied === null || signature(draft) !== signature(applied);
 }
+const mapRules = (tree: FilterTree, fn: (rule: Rule) => Rule): FilterTree => ({
+  ...tree,
+  groups: tree.groups.map((g) => ({ ...g, rules: g.rules.map(fn) })),
+});
 
+/** Picking a field resets the rest of the rule: the first operator for its kind, no values. */
+export function changeField(tree: FilterTree, ruleId: string, field: FilterField): FilterTree {
+  const operator = operatorsFor(field.kind)[0] ?? null;
+  return mapRules(tree, (r) =>
+    r.id === ruleId ? { ...r, field: field.id, operator, values: [] } : r,
+  );
+}
+
+/** A new operator may need a different number of values, so the old ones are cleared. */
+export function changeOperator(tree: FilterTree, ruleId: string, operator: Operator): FilterTree {
+  return mapRules(tree, (r) => (r.id === ruleId ? { ...r, operator, values: [] } : r));
+}
+
+export function setValues(tree: FilterTree, ruleId: string, values: string[]): FilterTree {
+  return mapRules(tree, (r) => (r.id === ruleId ? { ...r, values } : r));
+}
+
+/** "Add nested filter": a new empty rule at the end of one group. */
+export function addRule(tree: FilterTree, groupId: string): FilterTree {
+  return {
+    ...tree,
+    groups: tree.groups.map((g) =>
+      g.id === groupId ? { ...g, rules: [...g.rules, emptyRule()] } : g,
+    ),
+  };
+}
+
+/** "Add filter": a new group with one empty rule. */
+export function addGroup(tree: FilterTree): FilterTree {
+  const group: Group = { id: newId("group"), connector: "and", rules: [emptyRule()] };
+  return { ...tree, groups: [...tree.groups, group] };
+}
+
+/** Removes a rule. An emptied group goes with it, and the last rule left becomes the starter row. */
+export function removeRule(tree: FilterTree, ruleId: string): FilterTree {
+  if (countRules(tree) <= 1) return emptyTree();
+  const groups = tree.groups
+    .map((g) => ({ ...g, rules: g.rules.filter((r) => r.id !== ruleId) }))
+    .filter((g) => g.rules.length > 0);
+  return { ...tree, groups };
+}
+
+export function setConnector(tree: FilterTree, connector: Connector): FilterTree {
+  return { ...tree, connector };
+}
+
+export function setGroupConnector(
+  tree: FilterTree,
+  groupId: string,
+  connector: Connector,
+): FilterTree {
+  return { ...tree, groups: tree.groups.map((g) => (g.id === groupId ? { ...g, connector } : g)) };
+}
 export interface AdvancedFilterProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Document every prop here. This is the only place the contract is written;
    *  the docs prop table is extracted from it. */
