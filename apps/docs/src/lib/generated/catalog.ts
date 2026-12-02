@@ -835,7 +835,8 @@ export const CATALOG: ComponentDoc[] = [
     "guidance": {
       "use": [
         "Letting a person combine several conditions with And and Or on a list the host filters.",
-        "When the host, not the component, owns the query and the rules about restricted records."
+        "When the host, not the component, owns the query and the rules about restricted records.",
+        "When the grid must not change until the person presses Apply. The editor keeps a draft and emits a tree only then."
       ],
       "avoid": [
         "A single one-column filter. A plain control on the column is lighter.",
@@ -865,7 +866,9 @@ export const CATALOG: ComponentDoc[] = [
       "It emits a rule tree and does not evaluate it. The host runs the filter and handles restricted records.",
       "No drag to reorder and no AI-drafted rules. The AI row, if shown, is a disabled placeholder."
     ],
-    "related": [],
+    "related": [
+      "data-grid"
+    ],
     "dependencies": [
       "clsx",
       "tailwind-merge"
@@ -6711,6 +6714,7 @@ export const CATALOG: ComponentDoc[] = [
       "Strings are English and not routed through @zoblocks/intl — true of every registry component today."
     ],
     "related": [
+      "advanced-filter",
       "chart-context-menu",
       "result-value",
       "risk-indicator",

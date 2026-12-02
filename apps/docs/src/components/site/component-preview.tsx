@@ -50,6 +50,7 @@ import {
   NOW as TIMELINE_NOW,
   SEEN_THROUGH as TIMELINE_SEEN_THROUGH,
 } from "@/registry/zoblocks/care-timeline/care-timeline.fixtures";
+import { AdvancedFilter } from "@/registry/zoblocks/advanced-filter/advanced-filter";
 import type { AccordionItem } from "@/registry/zoblocks/lib/accordion-core";
 import { Tabs } from "@zoblocks/tabs";
 import { Copilot } from "@/registry/zoblocks/copilot/copilot";
@@ -1588,6 +1589,19 @@ function GridArrivalsDemo({ density }: { density: Density }) {
 }
 
 const SCENARIOS: Record<string, Scenario[]> = {
+  "advanced-filter": [
+    {
+      id: "starter",
+      label: "Empty starter row",
+      note: "One unfinished row. Apply stays unavailable until the condition is complete, and nothing reaches the grid before that.",
+      render: () => (
+        <AdvancedFilter
+          fields={[{ id: "status", label: "Status", kind: "text" }]}
+          onApply={() => undefined}
+        />
+      ),
+    },
+  ],
   /*
    * Eight states in five bands, and every one of them is a claim rather than
    * an appearance. A grid demonstrated with "default" and "striped" has

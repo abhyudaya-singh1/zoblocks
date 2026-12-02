@@ -671,6 +671,7 @@ export function AdvancedFilter({
       aria-label={labels.title}
       className={cn("flex flex-col gap-3 text-[color:var(--zb-text)]", className)}
       ref={rootRef}
+      data-zb-advanced-filter=""
       onKeyDown={handleKeyDown}
       {...props}
     >

@@ -79,6 +79,9 @@
       "@/components/zoblocks/chart-header": [
         "../../registry/zoblocks/chart-header/chart-header.tsx"
       ],
+      "@/components/zoblocks/advanced-filter": [
+        "../../registry/zoblocks/advanced-filter/advanced-filter.tsx"
+      ],
       "@/components/zoblocks/recent-patient-stack": [
         "../../registry/zoblocks/recent-patient-stack/recent-patient-stack.tsx"
       ],

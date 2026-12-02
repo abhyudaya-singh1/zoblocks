@@ -59,6 +59,7 @@ import { TrendIndicator } from "@/registry/zoblocks/trend-indicator/trend-indica
 import { PresenceChip } from "@/registry/zoblocks/care-team-presence/care-team-presence";
 import { ChartHeader } from "@/registry/zoblocks/chart-header/chart-header";
 import { DataGrid, type DataGridColumn } from "@/registry/zoblocks/data-grid/data-grid";
+import { AdvancedFilter } from "@/registry/zoblocks/advanced-filter/advanced-filter";
 import { PatientPortrait } from "@/components/site/patient-portrait";
 import { facesFor } from "@/lib/faces";
 
@@ -334,6 +335,12 @@ const GRID_CARD_COLUMNS: DataGridColumn<CaseloadRow>[] = [
 const GRID_CARD_ROWS = [CASELOAD[1]!, CASELOAD[3]!, CASELOAD[0]!];
 
 const PREVIEW: Record<string, (featured: boolean) => React.ReactNode> = {
+  "advanced-filter": () => (
+    <AdvancedFilter
+      fields={[{ id: "status", label: "Status", kind: "text" }]}
+      onApply={() => undefined}
+    />
+  ),
   /*
    * The one card that has to show a claim rather than a control. Everything
    * else in the catalogue is a thing you look at; this is a thing that tells
