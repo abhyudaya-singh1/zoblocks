@@ -708,7 +708,7 @@ export function AdvancedFilter({
                 />
               );
             })}
-            {isRuleComplete(group.rules[0]) ? (
+            {isRuleComplete(group.rules[0] ?? emptyRule()) ? (
               <button
                 type="button"
                 aria-disabled={blocked}
