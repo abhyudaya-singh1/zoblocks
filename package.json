@@ -131,7 +131,9 @@
       "minimatch@>=7.0.0 <11.0.1": ">=11.0.1",
       "basic-ftp@<=6.2.3": ">=6.2.4",
       "next@>=16.3.0 <=16.4.4": ">=16.4.5",
-      "next@>=16.2.0 <=16.4.4": ">=16.4.5"
+      "next@>=16.2.0 <=16.4.4": ">=16.4.5",
+      "cross-spawn@>=7.0.0 <7.1.0": ">=7.1.0 <8",
+      "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9"
     },
     "//auditConfig": "Advisories with no patched release, ignored by GHSA so a new advisory on the same package still fails CI. GHSA-vfj7-8cjw-p6xm (braces <=3.0.3, no fix published): reached only through the dev-only @next/eslint-plugin-next > fast-glob > micromatch, which expands this repo's own lint globs, never untrusted patterns. Remove once braces ships a fix or the plugin drops fast-glob 3. GHSA-mrhx-c7xc-m3w5 (zod <4.6.6, unbounded issue accumulation on oversized arrays; no 3.x fix, ignored 2026-10-26): every zod parse of untrusted input runs in an apps/app or apps/hq Server Action, whose body Next caps at 1 MB by default (neither app raises bodySizeLimit), which bounds the array and the issues it can produce; packages/component-meta parses this repo's own metadata at build time. Remove when zod moves to 4.6.6+. GHSA-fc5q-39xc-vjpf (picomatch <=4.0.7, no patched release listed): currently reached through development tooling; pnpm audit --prod reports no known vulnerabilities. Remove this exception once a patched picomatch release is available and the dependency tree is updated.",
     "auditConfig": {
