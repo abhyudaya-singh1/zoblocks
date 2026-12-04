@@ -108,7 +108,7 @@ Rules that matter when generating code with these components:
 - [Data Grid](https://zoblocks.design/components/data-grid): A worklist that states what it is showing out of what, holds arriving results behind a line, and names the model when you sort by one.
   install: npx @zoblocks/cli add data-grid
   fhir: Bundle, Observation, Patient, RiskAssessment
-  states: Coverage above the data, A total the source will not give, Absence, said five ways, Sorted by a derived column, Results arrived, nothing moved, The row the reader is on, Compact density, Everything, with nothing hidden, Too many rows to render honestly, Selected, with the verbs that reach them, Pinned identity, scrolled sideways, Loading more, and the end of what is known, Framed by the host, not by itself, The predicate matched nobody
+  states: Coverage above the data, A total the source will not give, Absence, said five ways, Sorted by a derived column, Results arrived, nothing moved, The row the reader is on, Compact density, Everything, with nothing hidden, Too many rows to render honestly, Selected, with the verbs that reach them, Pinned identity, scrolled sideways, Loading more, and the end of what is known, Framed by the host, not by itself, Toolbar, criteria and filter panel, The predicate matched nobody
   status: beta
 - [Date Picker](https://zoblocks.design/components/date-picker): One temporal control with sixteen variants: field, calendar, date and time ranges, birth date, session, slots, recurrence and the read-only record.
   install: npx @zoblocks/cli add date-picker

@@ -513,27 +513,6 @@ import { SessionTimeField } from "@/components/zoblocks/date-picker";`,
       title: "Recommended dates and scheduled events",
       description:
         "Recommended dates are highlighted with an outline and expose the reason, availability, and conflicts. Scheduled events are marked on their dates, with details available on interaction. A date can show both a recommendation and an event.",
-      code: `<Calendar
-  now={today}
-  defaultValue={plainDate(2026, 11, 2)}
-  defaultMonth={{ y: 2026, m: 11 }}
-  recommendedDates={[
-    {
-      date: plainDate(2026, 11, 8),
-      reason: "Patient preference",
-      availability: "Morning appointments available",
-    },
-  ]}
-  events={[
-    {
-      date: plainDate(2026, 9, 10),
-      title: "Follow-up appointment",
-      time: "09:30 AM",
-    },
-  ]}
-  hints
-  commit="explicit"
-/>`,
     },
     {
       id: "multiple",

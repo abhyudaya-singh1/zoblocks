@@ -7402,6 +7402,12 @@ export const CATALOG: ComponentDoc[] = [
             "required": false
           },
           {
+            "name": "events",
+            "type": "readonly CalendarDayEvent[]",
+            "description": "Events associated with individual dates. Multiple events per date are supported.",
+            "required": false
+          },
+          {
             "name": "fluid",
             "type": "boolean",
             "description": "Fills its container rather than sitting at its natural 252px.",
@@ -7411,6 +7417,12 @@ export const CATALOG: ComponentDoc[] = [
             "name": "footer",
             "type": "React.ReactNode",
             "description": "Rendered under the grid — relative-date chips, a clear action.",
+            "required": false
+          },
+          {
+            "name": "hideOutsideRange",
+            "type": "boolean",
+            "description": "Hide dates outside the inclusive min/max range.",
             "required": false
           },
           {
@@ -7525,6 +7537,18 @@ export const CATALOG: ComponentDoc[] = [
             "name": "range",
             "type": "DateRangeValue | null",
             "description": "The selected range, controlled. Only meaningful in `mode=\"range\"`.",
+            "required": false
+          },
+          {
+            "name": "recommendationVariant",
+            "type": "'icon' | 'outline' | 'fill'",
+            "description": "Visual treatment for recommended dates.",
+            "required": false
+          },
+          {
+            "name": "recommendedDates",
+            "type": "readonly CalendarDateRecommendation[]",
+            "description": "Dates recommended by the host, with an explanation for each.",
             "required": false
           },
           {
@@ -9202,6 +9226,13 @@ export const CATALOG: ComponentDoc[] = [
         "description": "Tab to the grid and move with the arrows; PageUp/PageDown change month, with Shift the year — which the legend exists to tell you. Exactly one cell is reachable by Tab, and every cell is named as its whole date plus its state: “Wednesday, 26 August 2026, 8 times available”, not “26”.",
         "group": "Calendars",
         "code": "import { Calendar, relativeDateOptions } from \"@/components/zoblocks/date-picker\";\n\nimport { plainDate, type ZbDate } from \"@/lib/zoblocks-datetime\";\n\nexport default function OneTabStopExample() {\n  // The host application supplies today's date.\n  const currentDate = new Date();\n\n  const today: ZbDate = plainDate(\n    currentDate.getFullYear(),\n    currentDate.getMonth() + 1,\n    currentDate.getDate(),\n  );\n\n  // Clinic is closed on Sundays.\n  const clinicClosed = (date: ZbDate): string | null => {\n    const weekday = new Date(date.y, date.m - 1, date.d).getDay();\n\n    return weekday === 0 ? \"Clinic is closed on Sundays\" : null;\n  };\n\n  // Demo appointment availability.\n  const openSlotCount = (date: ZbDate): number | null => {\n    if (clinicClosed(date)) {\n      return null;\n    }\n\n    return (date.d % 5) + 1;\n  };\n\n  return (\n    <div>\n      <Calendar\n        now={today}\n        defaultValue={today}\n        load={openSlotCount}\n        unavailable={clinicClosed}\n        shortcuts={relativeDateOptions(today)}\n        showCustomPreset\n        hints\n        commit=\"explicit\"\n      />\n    </div>\n  );\n}"
+      },
+      {
+        "id": "recommendations-events",
+        "title": "Recommended dates and scheduled events",
+        "description": "Recommended dates are highlighted with an outline and expose the reason, availability, and conflicts. Scheduled events are marked on their dates, with details available on interaction. A date can show both a recommendation and an event.",
+        "group": "Calendars",
+        "code": "import { useState } from \"react\";\n\nimport { Calendar } from \"@/components/zoblocks/date-picker\";\nimport { plainDate, type ZbDate } from \"@/lib/zoblocks-datetime\";\n\nexport default function RecommendationsEventsExample() {\n  const [month, setMonth] = useState({ y: 2026, m: 11 });\n  const [activeView, setActiveView] = useState<\"calendar\" | \"recommended\" | \"today\">(\"calendar\");\n\n  const today = plainDate(2026, 8, 26);\n\n  // Recommendation rules for different event types.\n  const recommendationConfig = {\n    procedure_follow_up: {\n      minDays: 7,\n      maxDays: 14,\n    },\n    medication_review: {\n      minDays: 14,\n      maxDays: 30,\n    },\n    lab_monitoring: {\n      minDays: 7,\n      maxDays: 30,\n    },\n  } as const;\n\n  // Mock backend event. In production, this information comes from the backend.\n  const backendEvent: {\n    type: keyof typeof recommendationConfig;\n    name: string;\n    procedureDate: ZbDate;\n  } = {\n    type: \"procedure_follow_up\",\n    name: \"Follow-up\",\n    procedureDate: plainDate(2026, 11, 18),\n  };\n\n  const currentRecommendation = recommendationConfig[backendEvent.type];\n\n  // Calculate recommended dates from the procedure date.\n  const addDays = (date: ZbDate, days: number): ZbDate => {\n    const result = new Date(date.y, date.m - 1, date.d + days);\n\n    return plainDate(result.getFullYear(), result.getMonth() + 1, result.getDate());\n  };\n\n  const procedureDate = backendEvent.procedureDate;\n\n  const recommendationStartDate = addDays(procedureDate, currentRecommendation.minDays);\n  const recommendationEndDate = addDays(procedureDate, currentRecommendation.maxDays);\n\n  const formatProcedureDate = (date: ZbDate) => {\n    const suffix =\n      date.d % 10 === 1 && date.d !== 11\n        ? \"st\"\n        : date.d % 10 === 2 && date.d !== 12\n          ? \"nd\"\n          : date.d % 10 === 3 && date.d !== 13\n            ? \"rd\"\n            : \"th\";\n\n    const monthName = new Date(date.y, date.m - 1, 1).toLocaleString(\"en-US\", {\n      month: \"long\",\n    });\n\n    return `${date.d}${suffix} ${monthName} ${date.y}`;\n  };\n\n  const recommendedDates = [\n    {\n      date: addDays(recommendationStartDate, 2),\n      reason: \"Patient preference\",\n      availability: \"Morning appointments available\",\n    },\n    {\n      date: addDays(recommendationStartDate, 7),\n      reason: \"Best match for the care plan\",\n      availability: \"Several appointment slots available\",\n      conflicts: [\"Limited provider availability in the afternoon\"],\n    },\n  ];\n\n  const events = [\n    {\n      date: plainDate(2026, 11, 10),\n      title: \"Follow-up appointment\",\n      time: \"09:30 AM\",\n    },\n    {\n      date: plainDate(2026, 11, 15),\n      title: \"Care-team review\",\n      time: \"10:00 AM\",\n    },\n    {\n      date: plainDate(2026, 11, 15),\n      title: \"Medication review\",\n      time: \"02:00 PM\",\n    },\n    {\n      date: plainDate(2026, 11, 18),\n      title: \"Therapy session\",\n      time: \"11:00 AM\",\n    },\n  ];\n\n  return (\n    <div className=\"zb-dt-recommendations-demo\" data-view={activeView}>\n      <div className=\"zb-dt-recommendations-demo__toolbar\">\n        <div className=\"zb-dt-recommendations-demo__views\" role=\"group\" aria-label=\"Calendar view\">\n          <button\n            type=\"button\"\n            className=\"zb-dt-recommendations-demo__view\"\n            data-active={activeView === \"calendar\"}\n            aria-pressed={activeView === \"calendar\"}\n            onClick={() => setActiveView(\"calendar\")}\n          >\n            Calendar\n          </button>\n\n          <button\n            type=\"button\"\n            className=\"zb-dt-recommendations-demo__view\"\n            data-active={activeView === \"recommended\"}\n            aria-pressed={activeView === \"recommended\"}\n            onClick={() => {\n              setMonth({\n                y: recommendationStartDate.y,\n                m: recommendationStartDate.m,\n              });\n              setActiveView(\"recommended\");\n            }}\n          >\n            Recommended\n          </button>\n        </div>\n\n        <button\n          type=\"button\"\n          className=\"zb-dt-recommendations-demo__today\"\n          data-active={activeView === \"today\"}\n          aria-pressed={activeView === \"today\"}\n          onClick={() => {\n            setMonth({ y: today.y, m: today.m });\n            setActiveView(\"today\");\n          }}\n        >\n          Today\n        </button>\n      </div>\n\n      {activeView === \"recommended\" && (\n        <div className=\"zb-dt-recommendations-demo__message\">\n          {backendEvent.name} is recommended {currentRecommendation.minDays}–\n          {currentRecommendation.maxDays} days after the procedure date on{\" \"}\n          {formatProcedureDate(procedureDate)}.\n        </div>\n      )}\n\n      <Calendar\n        now={today}\n        defaultValue={procedureDate}\n        month={month}\n        months={\n          activeView === \"recommended\" &&\n          (recommendationStartDate.m !== recommendationEndDate.m ||\n            recommendationStartDate.y !== recommendationEndDate.y)\n            ? 2\n            : 1\n        }\n        onMonthChange={setMonth}\n        min={activeView === \"recommended\" ? recommendationStartDate : undefined}\n        max={activeView === \"recommended\" ? recommendationEndDate : undefined}\n        hideOutsideRange={activeView === \"recommended\"}\n        events={events}\n        recommendedDates={recommendedDates}\n        recommendationVariant=\"fill\"\n        unavailable={(date) =>\n          date.y === 2026 && date.m === 11 && date.d === 21 ? \"Provider unavailable\" : null\n        }\n        hints\n        commit=\"explicit\"\n      />\n    </div>\n  );\n}"
       },
       {
         "id": "multiple",

@@ -120,6 +120,7 @@ export const SANDBOXES: ReadonlySet<string> = new Set<string>([
   "date-picker/antd-migration",
   "date-picker/anatomy",
   "date-picker/calendar",
+  "date-picker/recommendations-events",
   "date-picker/multiple",
   "date-picker/range",
   "date-picker/range-panel",
@@ -245,4 +246,6 @@ export const SANDBOXES: ReadonlySet<string> = new Set<string>([
 ]);
 
 /** Examples without one, and why. */
-export const NOT_RUNNABLE: Readonly<Record<string, string>> = {};
+export const NOT_RUNNABLE: Readonly<Record<string, string>> = {
+  "data-grid/toolbar-layout": "Written inline in data-grid's metadata; move it to examples/data-grid/toolbar-layout.tsx to run it."
+};

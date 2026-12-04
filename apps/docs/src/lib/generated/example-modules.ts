@@ -125,6 +125,7 @@ export const EXAMPLE_MODULES: Readonly<Record<string, LazyExoticComponent<Compon
   "date-picker/antd-migration": lazy(() => import("@examples/date-picker/antd-migration")),
   "date-picker/anatomy": lazy(() => import("@examples/date-picker/anatomy")),
   "date-picker/calendar": lazy(() => import("@examples/date-picker/calendar")),
+  "date-picker/recommendations-events": lazy(() => import("@examples/date-picker/recommendations-events")),
   "date-picker/multiple": lazy(() => import("@examples/date-picker/multiple")),
   "date-picker/range": lazy(() => import("@examples/date-picker/range")),
   "date-picker/range-panel": lazy(() => import("@examples/date-picker/range-panel")),
