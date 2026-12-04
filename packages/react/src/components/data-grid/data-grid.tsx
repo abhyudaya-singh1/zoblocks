@@ -7,7 +7,7 @@
 //
 // See content/decisions/0004-generated-component-metadata.md
 //
-// Generated from registry\zoblocks\data-grid\data-grid.tsx. Edit that file, not this one.
+// Generated from registry/zoblocks/data-grid/data-grid.tsx. Edit that file, not this one.
 /**
  * DataGrid — a worklist that states what it is showing, out of what.
  *
